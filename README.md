@@ -50,6 +50,8 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 
 ```text
 ├── app.py                      # Main Streamlit Web Application
+├── requirements.txt            # Python Dependencies
+├── ai_model_arena_rankings/    # Project Directory
 ├── ML_model.pkl                # Best Trained ML Model (Extra Trees / Random Forest)
 ├── scaler.pkl                  # Fitted StandardScaler Object
 ├── columns.pkl                 # Feature Column Definitions
