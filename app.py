@@ -1,7 +1,4 @@
 import streamlit as st
-import numpy as np
-import pandas as pd
-import joblib
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(
@@ -10,7 +7,19 @@ st.set_page_config(
     layout="centered"
 )
 
-# --- CUSTOM STYLING ---
+# --- 1. SAFE DEPENDENCY IMPORTS ---
+DEPENDENCIES_LOADED = True
+IMPORT_ERROR_MSG = ""
+
+try:
+    import numpy as np
+    import pandas as pd
+    import joblib
+except ImportError as e:
+    DEPENDENCIES_LOADED = False
+    IMPORT_ERROR_MSG = str(e)
+
+# --- CUSTOM UI STYLING ---
 st.markdown("""
     <style>
     .main-title {
@@ -34,40 +43,67 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+# Render main header regardless of errors
 st.markdown("<h1 class='main-title'>🏆 AI Model Arena Rank Predictor</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Predict Model Leaderboard Ranks using Rating, Variance, Vote Count & Year</p>", unsafe_allow_html=True)
 
-# --- LOAD PICKLE ASSETS VIA JOBLIB ---
+# Check for dependency error right under header
+if not DEPENDENCIES_LOADED:
+    st.error(f"⚠️ **Missing Dependencies Detected:** {IMPORT_ERROR_MSG}")
+    st.info("💡 Please install missing Python libraries in your environment:\n\n```bash\npip install joblib scikit-learn numpy pandas streamlit\n```")
+
+# --- 2. SAFE ASSET LOADING FUNCTION ---
 @st.cache_resource
-def load_assets():
-    assets = {}
+def load_all_assets():
+    assets = {
+        'model': None,
+        'scaler': None,
+        'columns': None,
+        'errors': []
+    }
+    
+    if not DEPENDENCIES_LOADED:
+        return assets
+
+    # Safe loading for ML_model.pkl
     try:
         assets['model'] = joblib.load('ML_model.pkl')
+    except Exception as e:
+        assets['errors'].append(f"Failed to load 'ML_model.pkl': {str(e)}")
+
+    # Safe loading for scaler.pkl
+    try:
         assets['scaler'] = joblib.load('scaler.pkl')
+    except Exception as e:
+        assets['errors'].append(f"Failed to load 'scaler.pkl': {str(e)}")
+
+    # Safe loading for columns.pkl
+    try:
         assets['columns'] = joblib.load('columns.pkl')
     except Exception as e:
-        st.error(f"Error loading model assets: {e}")
+        assets['errors'].append(f"Failed to load 'columns.pkl': {str(e)}")
+
     return assets
 
-assets = load_assets()
+assets = load_all_assets()
 
-# --- STATUS BAR ---
-if assets.get('model') is not None and assets.get('scaler') is not None:
-    st.success("🚀 **System Ready:** `ML_model.pkl` and `scaler.pkl` loaded successfully via joblib!")
-else:
-    st.warning("⚠️ Could not load pickle files. Please verify directory structure.")
-
+# Display Model Status Banners
 st.markdown("---")
+if DEPENDENCIES_LOADED:
+    if assets['model'] is not None and assets['scaler'] is not None:
+        st.success("🚀 **System Ready:** Machine Learning model and scaler files loaded successfully.")
+    else:
+        st.warning("⚠️ **Partial Assets Warning:** Some required model files are missing or corrupted.")
+        for err in assets['errors']:
+            st.caption(f"• {err}")
 
-# --- NUMERICAL FEATURE INPUTS SECTION ---
+# --- 3. INPUT FORM (UI Always Renders) ---
 st.markdown("### 📊 Enter Numerical Model Metrics")
 
-# Form for user inputs
 with st.form("rank_prediction_form"):
     col1, col2 = st.columns(2)
     
     with col1:
-        # Rating input box & slider
         rating = st.number_input(
             "Rating (`rating`)",
             min_value=0.0,
@@ -77,7 +113,6 @@ with st.form("rank_prediction_form"):
             help="Current Elo/Performance Rating of the AI Model"
         )
         
-        # Variance input box
         variance = st.number_input(
             "Variance (`variance`)",
             min_value=0.0,
@@ -88,7 +123,6 @@ with st.form("rank_prediction_form"):
         )
 
     with col2:
-        # Vote count input box
         vote_count = st.number_input(
             "Vote Count (`vote_count`)",
             min_value=0.0,
@@ -98,7 +132,6 @@ with st.form("rank_prediction_form"):
             help="Total votes cast for the model"
         )
         
-        # Year selection box / slider
         year = st.slider(
             "Evaluation Year (`year`)",
             min_value=2020,
@@ -111,20 +144,24 @@ with st.form("rank_prediction_form"):
     st.markdown("<br>", unsafe_allow_html=True)
     submit_btn = st.form_submit_button("🎯 Predict Model Rank", type="primary", use_container_width=True)
 
-# --- INFERENCE & PREDICTION ---
+# --- 4. PREDICTION INFERENCE LOGIC ---
 if submit_btn:
-    if assets.get('model') is not None and assets.get('scaler') is not None:
+    if not DEPENDENCIES_LOADED:
+        st.error("❌ Cannot execute prediction: Required packages (numpy, pandas, joblib) are not installed.")
+    elif assets['model'] is None or assets['scaler'] is None:
+        st.error("❌ Cannot execute prediction: Model or Scaler files (`ML_model.pkl` / `scaler.pkl`) are missing from the directory.")
+    else:
         try:
-            # Prepare input array (rating, variance, vote_count, year)
+            # Prepare input data
             input_data = np.array([[rating, variance, vote_count, year]])
             
-            # Apply feature scaling
+            # Feature Scaling
             scaled_data = assets['scaler'].transform(input_data)
             
-            # Predict rank
+            # Rank Prediction
             predicted_rank = assets['model'].predict(scaled_data)[0]
             
-            # Display result card
+            # Display Prediction Card
             st.markdown("---")
             st.markdown("### 🏆 Prediction Result")
             
@@ -136,12 +173,10 @@ if submit_btn:
             with res_c2:
                 st.metric(label="Raw Prediction Score", value=f"{float(predicted_rank):.4f}")
                 
-            st.info(f"💡 Based on metrics **(Rating: {rating}, Variance: {variance:.2f}, Votes: {vote_count:.0f}, Year: {year})**, the model is estimated to hold **Rank #{rank_display}**.")
+            st.info(f"💡 Based on metrics **(Rating: {rating}, Variance: {variance:.2f}, Votes: {vote_count:.0f}, Year: {year})**, the estimated rank is **#{rank_display}**.")
             
-        except Exception as e:
-            st.error(f"Prediction failed: {e}")
-    else:
-        st.error("Model or Scaler not loaded. Please check your `.pkl` files.")
+        except Exception as prediction_error:
+            st.error(f"❌ An error occurred during prediction inference: {str(prediction_error)}")
 
 st.markdown("<br><hr>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #888888; font-size: 13px;'>AI Model Arena Rank Predictor | Numerical ML Pipeline</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #888888; font-size: 13px;'>AI Model Arena Rank Predictor | Robust Fault-Tolerant System</p>", unsafe_allow_html=True)
