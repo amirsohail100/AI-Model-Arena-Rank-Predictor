@@ -54,6 +54,7 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 ├── ai_model_arena_rankings/    # Project Directory
 ├── .gitignore                  # Git Ignore File
 ├── .gitattributes              # Git Attributes File
+├── UI.png                      # Streamlit UI Screenshot
 ├── ML_model.pkl                # Best Trained ML Model (Extra Trees / Random Forest)
 ├── scaler.pkl                  # Fitted StandardScaler Object
 ├── columns.pkl                 # Feature Column Definitions
