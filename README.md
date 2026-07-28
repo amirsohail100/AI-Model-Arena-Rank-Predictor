@@ -2,6 +2,8 @@
 
 An interactive **Machine Learning Web Application** built with **Streamlit** that predicts the leaderboard rank of AI models based on evaluation metrics like **Rating**, **Variance**, **Vote Count**, and **Year**.
 
+[![Live App](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit)](YOUR_LIVE_APP_LINK_HERE)
+
 ---
 
 ## 🖼️ Application Preview & UI
