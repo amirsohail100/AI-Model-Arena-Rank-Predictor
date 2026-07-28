@@ -2,13 +2,11 @@
 
 An interactive **Machine Learning Web Application** built with **Streamlit** that predicts the leaderboard rank of AI models based on evaluation metrics like **Rating**, **Variance**, **Vote Count**, and **Year**.
 
-[![Live App](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit)](YOUR_LIVE_APP_LINK_HERE)
-
 ---
 
 ## 🖼️ Application Preview & UI
 
-![AI Model Arena Rank Predictor UI](YOUR_IMAGE_PATH_OR_URL_HERE)
+![AI Model Arena Rank Predictor UI](UI.png)
 
 > _Enter numerical model metrics in the interactive Streamlit dashboard to instantly estimate leaderboard rank._
 
