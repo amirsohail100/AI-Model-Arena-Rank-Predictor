@@ -61,6 +61,6 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 ├── notebook.ipynb              # Model Training & EDA Notebook
 ├── requirements.txt            # Python Dependencies
 └── README.md                   # Project Documentation
+```
 
 AI Model Arena Rank Predictor is a Streamlit web application designed to forecast model ranks based on ratings, variance, vote counts, year, and text descriptions. Built with Python, Scikit-Learn, Keras, and Joblib, it provides seamless real-time predictions using pickled scalers, tokenizers, and ML/DL models.
-```
