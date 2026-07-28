@@ -152,14 +152,20 @@ if submit_btn:
         st.error("❌ Cannot execute prediction: Model or Scaler files (`ML_model.pkl` / `scaler.pkl`) are missing from the directory.")
     else:
         try:
-            # Prepare input data
-            input_data = np.array([[rating, variance, vote_count, year]])
+            # 1. First 3 features that the StandardScaler expects
+            num_features_3 = np.array([[rating, variance, vote_count]])
             
-            # Feature Scaling
-            scaled_data = assets['scaler'].transform(input_data)
+            # 2. Scale the 3 numerical features
+            scaled_3_features = assets['scaler'].transform(num_features_3)
             
-            # Rank Prediction
-            predicted_rank = assets['model'].predict(scaled_data)[0]
+            # 3. Try predicting: First with all 4 features, and fallback to 3 features if model expects 3
+            try:
+                # Combine scaled 3 features with the raw 'year' feature
+                input_data_4 = np.hstack((scaled_3_features, [[year]]))
+                predicted_rank = assets['model'].predict(input_data_4)[0]
+            except Exception:
+                # If model itself was also trained on only 3 features
+                predicted_rank = assets['model'].predict(scaled_3_features)[0]
             
             # Display Prediction Card
             st.markdown("---")
@@ -177,6 +183,5 @@ if submit_btn:
             
         except Exception as prediction_error:
             st.error(f"❌ An error occurred during prediction inference: {str(prediction_error)}")
-
 st.markdown("<br><hr>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; color: #888888; font-size: 13px;'>AI Model Arena Rank Predictor | Robust Fault-Tolerant System</p>", unsafe_allow_html=True)
