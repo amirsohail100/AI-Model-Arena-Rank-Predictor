@@ -81,7 +81,11 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 ```
 
 ```bash
-python install -r requirements.txt
+streamlit run app.py
+```
+
+```bash
+pip install -r requirements.txt
 ```
 
 ## 📄 License
