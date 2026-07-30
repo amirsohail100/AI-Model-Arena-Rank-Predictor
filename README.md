@@ -81,11 +81,11 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 ```
 
 ```bash
-git clone https://github.com/amirsohail100/MindPulse-AI-Student-Mental-Health-Prediction-Web-App.git
+git clone https://github.com/amirsohail100/AI-Model-Arena-Rank-Predictor.git
 ```
 
 ```bash
-cd MindPulse-AI-Student-Mental-Health-Prediction-Web-App
+cd AI-Model-Arena-Rank-Predictor
 ```
 
 ```bash
