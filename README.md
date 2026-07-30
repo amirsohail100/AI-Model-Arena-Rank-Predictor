@@ -80,6 +80,10 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 └── README.md                   # Project Documentation
 ```
 
+## 📄 License
+
+This project is licensed under the MIT License.
+
 ## 📝 Author
 
 👤 **Amir Sohail**
