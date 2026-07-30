@@ -81,6 +81,14 @@ Here is the comprehensive performance metric comparison across all evaluated Mac
 ```
 
 ```bash
+git clone https://github.com/amirsohail100/MindPulse-AI-Student-Mental-Health-Prediction-Web-App.git
+```
+
+```bash
+cd MindPulse-AI-Student-Mental-Health-Prediction-Web-App
+```
+
+```bash
 streamlit run app.py
 ```
 
