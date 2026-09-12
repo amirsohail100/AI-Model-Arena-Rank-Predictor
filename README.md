@@ -8,7 +8,7 @@ An interactive **Machine Learning Web Application** built with **Streamlit** tha
 
 ## 🖼️ Application Preview & UI
 
-![AI Model Arena Rank Predictor UI](UI.png)
+![AI Model Arena Rank Predictor UI](assets\UI.png)
 
 > _Enter numerical model metrics in the interactive Streamlit dashboard to instantly estimate leaderboard rank._
 
